@@ -99,6 +99,8 @@ Virker ikke Deploy-knappen for deg, finnes den manuelle veien under «For deg so
 4. Fest etikettene på pakkene og legg dem i fryseren.
 5. Når du tar noe ut: skann QR-koden med telefonkameraet, og trykk **Ta ut denne pakken**.
 
+**Logg ut** står øverst til høyre. Trykk på et bilde for å åpne det i full skjerm: klyp eller bruk musehjulet for å zoome, dra for å flytte, dobbelttrykk for å zoome inn og ut, og trykk på bakgrunnen, × eller Esc for å lukke.
+
 Skriv ut en **testetikett** først, så ser du at størrelsen på etiketten stemmer.
 
 ### Passer ikke etikettstørrelsen?
@@ -140,7 +142,7 @@ Lokalt (variant B): kopier `.dev.vars.example` til `.dev.vars`, skriv et passord
 
 Oppbygging:
 - `src/worker.js` og `src/logic.js`: API-et. Det samme programmet kjører hos Cloudflare (variant B) og i nettleseren (variant A, via `public/lokal.js` og en SQLite i WebAssembly).
-- `public/`: nettsiden. `niimbot.js` snakker med skriveren over Bluetooth, `label.js` tegner etiketten.
+- `public/`: nettsiden. `niimbot.js` snakker med skriveren over Bluetooth, `label.js` tegner etiketten, `zoom.js` zoomer bilder.
 - `migrations/0001_init.sql`: databaseskjemaet.
 - `docs/prosesskart.md`: prosesskart for innlegging, uttak og etikettutskrift.
 

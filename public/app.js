@@ -9,6 +9,7 @@ if (lokal) await lokal.start();
 
 const app = document.getElementById("app");
 const nav = document.getElementById("nav");
+const logoutBtn = document.getElementById("logout");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const state = { vision: false, places: [], nw: null, view: "", itemId: "", item: null, q: "", place: "", all: false, sort: "", me: "", facets: { tags: [], freezers: [], people: [] }, f: { freezer: "", tags: [], exp: "", by: "", from: "", to: "", multi: false } };
 
@@ -58,7 +59,7 @@ const say = (e) => ERR[e?.code] || (e instanceof NiimbotError ? e.message : e?.n
 
 // ---------- Innlogging ----------
 function showLogin() {
-  nav.hidden = true;
+  nav.hidden = true; logoutBtn.hidden = true;
   app.innerHTML = `<form class="card login" id="login"><h1>Frysekontroll</h1><p class="muted">Logg inn med navn og eget passord, eller bare familiens felles passord (la navnet stå tomt).</p>
     <label>Navn (valgfritt)<input id="login-name" autocomplete="username" maxlength="30"></label>
     <label>Passord<input type="password" id="pw" autocomplete="current-password" autofocus required></label>
@@ -457,6 +458,8 @@ app.addEventListener("change", (e) => {
   else if (n && t.id === "n-place") n.placeId = t.value;
   else if (t.id === "p-size") { const [w, h] = t.value.split("x").map(Number); ps.w = w; ps.h = h; rememberSize(ps.roll?.barCode, w, h); }
 });
+async function logout() { try { await api("POST", "/api/logout"); } catch { /* uansett utlogget lokalt */ } if (printer.connected) printer.disconnect(); return showLogin(); }
+logoutBtn.addEventListener("click", logout);
 let armed = null;
 const twoStep = (btn, label) => { if (armed === btn.dataset.act + (btn.dataset.id || "")) return true; armed = btn.dataset.act + (btn.dataset.id || ""); const old = btn.textContent; btn.textContent = label; setTimeout(() => { armed = null; if (btn.isConnected) btn.textContent = old; }, 4000); return false; };
 app.addEventListener("click", async (e) => {
@@ -465,7 +468,7 @@ app.addEventListener("click", async (e) => {
   const act = b.dataset.act;
   if (act === "f-tag") { const t = b.dataset.tag, i = state.f.tags.indexOf(t); if (i >= 0) state.f.tags.splice(i, 1); else state.f.tags.push(t); paintFilters(); return loadList(); }
   if (act === "f-reset") { state.place = ""; state.all = false; state.sort = ""; state.f = { freezer: "", tags: [], exp: "", by: "", from: "", to: "", multi: false }; paintFilters(); return loadList(); }
-  if (act === "logout") { try { await api("POST", "/api/logout"); } catch { /* uansett utlogget lokalt */ } if (printer.connected) printer.disconnect(); return showLogin(); }
+  if (act === "logout") return logout();
   if (act === "p-connect") return connectPrinter();
   if (act === "p-connect-all") return connectPrinter(true);
   if (act === "p-test") return printTest();
@@ -540,7 +543,7 @@ async function start() {
     state.vision = !!me.vision;
     state.places = (await api("GET", "/api/places")).places;
   } catch (e) { if (e instanceof NeedLogin) return; app.innerHTML = `<div class="msg err">${esc(say(e))}</div>`; return; }
-  nav.hidden = false;
+  nav.hidden = false; logoutBtn.hidden = false;
   route();
 }
 start();
